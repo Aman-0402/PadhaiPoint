@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@fontsource-variable/bricolage-grotesque";
+
+@theme {
+  --font-sans: "Bricolage Grotesque Variable", system-ui, sans-serif;
+  --color-page: oklch(98% 0.008 100);
+  --color-board: oklch(27% 0.045 165);
+  --color-chalk: oklch(87% 0.16 95);
+  --color-muted: oklch(45% 0.03 165);
+  --color-line: oklch(86% 0.02 140);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  background: var(--color-page);
+  color: var(--color-board);
+}
+
+@utility wrap {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+
+@utility label {
+  @apply grid gap-1 text-sm font-bold;
+}
+
+@utility field {
+  @apply min-h-11 w-full rounded-lg border border-line bg-white px-3 text-base font-normal text-board;
+}
+
+@layer components {
+  .btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    cursor: pointer;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border-radius: 999px;
+    border: 2px solid var(--color-line);
+    background: white;
+    color: var(--color-board);
+    padding: 0 1.1rem;
+    font-weight: 700;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-chalk {
+    border-color: var(--color-chalk);
+    background: var(--color-chalk);
+  }
+
+  .btn-ghost {
+    border-color: oklch(100% 0 0 / 0.4);
+    background: transparent;
+    color: white;
+  }
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-chalk);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--color-board);
+}

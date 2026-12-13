@@ -1,0 +1,31 @@
+// Everything to change before showing this demo to a coaching centre.
+export const CENTRE = {
+  name: "PadhaiPoint",
+  tagline: "Coaching classes in Bokaro Steel City",
+  // 10-digit mobile without +91. Empty: WhatsApp asks which contact, Call is hidden.
+  phone: "",
+  address: "Sector 4, Bokaro Steel City, Jharkhand (sample address)",
+  mapQuery: "Sector 4, Bokaro Steel City",
+  courses: [
+    { id: "class-8-10", name: "Class 8 to 10", text: "Maths and science for school and board exams." },
+    { id: "class-11-12", name: "Class 11 and 12", text: "Physics, chemistry, maths and biology." },
+    { id: "jee-neet", name: "JEE and NEET", text: "Concepts, daily practice and weekly tests." },
+    { id: "computer", name: "Computer course", text: "Basics, office tools and first programming." },
+  ],
+  batches: [
+    { course: "class-8-10", name: "Evening batch", days: "Mon, Wed, Fri", time: "4:00 pm to 5:30 pm" },
+    { course: "class-8-10", name: "Weekend batch", days: "Sat, Sun", time: "8:00 am to 10:00 am" },
+    { course: "class-11-12", name: "Morning batch", days: "Mon to Sat", time: "6:30 am to 8:30 am" },
+    { course: "class-11-12", name: "Evening batch", days: "Mon to Sat", time: "5:30 pm to 7:30 pm" },
+    { course: "jee-neet", name: "Target batch", days: "Mon to Sat", time: "3:00 pm to 6:00 pm" },
+    { course: "computer", name: "Afternoon batch", days: "Tue, Thu, Sat", time: "2:00 pm to 3:30 pm" },
+  ],
+  points: [
+    ["Small batches", "The teacher can see who is stuck."],
+    ["Weekly tests", "Parents get the marks, not only the fees slip."],
+    ["Doubt hour", "A fixed time every week for questions."],
+  ],
+};
+
+// "Website by" line. Fill in your own name and number.
+export const DEVELOPER = { name: "Your web developer", phone: "" };
