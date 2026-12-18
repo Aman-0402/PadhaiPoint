@@ -3,7 +3,7 @@ import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { batchesFor, enquiryMessage, whatsappUrl } from "./logic.js";
 import { CENTRE, DEVELOPER } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
-import { Band, Faq, Steps } from "./sections";
+import { Band, Faq, Gallery, Steps } from "./sections";
 import { wants3D } from "./wants3d";
 import { href, page } from "./nav";
 
@@ -15,15 +15,12 @@ type Batch = (typeof CENTRE.batches)[number];
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CENTRE.mapQuery)}`;
 const ask = whatsappUrl(CENTRE.phone, `Hello ${CENTRE.name}, I want to know about admission.`);
 
-const NAV = [["Home", ""], ["Courses", "batches/"], ["About", "about/"], ["Contact", "contact/"]] as const;
-const current = { home: "", main: "batches/", about: "about/", contact: "contact/" }[page];
+const NAV = [["Home", ""], ["Courses", "batches/"], ["About", "about/"], ["Gallery", "gallery/"], ["Contact", "contact/"]] as const;
+const current = { home: "", main: "batches/", about: "about/", gallery: "gallery/", contact: "contact/" }[page];
 
 function Header() {
   return (
     <>
-      <p className="bg-chalk px-4 py-2 text-center text-sm font-semibold text-board">
-        Sample website. Names, batches and address are placeholders.
-      </p>
       <header className="sticky top-0 z-20 bg-board/95 text-white backdrop-blur">
         <div className="wrap flex items-center justify-between gap-3 py-3">
           <a href={href("")} className="text-xl font-extrabold">{CENTRE.name}</a>
@@ -34,6 +31,9 @@ function Header() {
           </nav>
           <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire</a>
         </div>
+        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
+          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
+        </nav>
       </header>
     </>
   );
@@ -221,11 +221,7 @@ function About() {
       <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
         <div data-reveal>
           <h2 className="title">Teaching that sticks</h2>
-          <p className="mt-4 text-lg text-muted">
-            PadhaiPoint is a sample coaching centre. Replace this text with the centre's own story: who teaches, since when, and what
-            makes the classes different.
-          </p>
-          <p className="mt-3 text-lg text-muted">Everything on this page is placeholder text and stock photography.</p>
+          <p className="mt-4 text-lg text-muted">PadhaiPoint is a coaching centre for school classes, JEE and NEET, and a basic computer course. Batches are small so the teacher can see who is stuck. Weekly tests keep progress visible and a fixed doubt hour gives every student time to ask.</p>
         </div>
         <Pic name="s2" alt="" className="aspect-[4/3] rounded-3xl" />
       </section>
@@ -261,7 +257,7 @@ function About() {
         ["Is there a demo class?", "Ask on WhatsApp. A real centre would tell you the next free demo."],
         ["Do parents get updates?", "Yes. Weekly test marks are shared with parents."],
         ["Can I change my batch later?", "Usually yes, if the other batch has space. Ask the centre."],
-        ["What are the fees?", "Not shown on this sample. A real centre lists them or answers on WhatsApp."],
+        ["What are the fees?", "Fees depend on the course and batch. Ask on WhatsApp or visit the centre."],
       ]} />
     </>
   );
@@ -306,6 +302,10 @@ export default function App(): ReactNode {
         {page === "home" && <Home />}
         {page === "main" && <Batches />}
         {page === "about" && <About />}
+        {page === "gallery" && (<>
+                    <PageHead title="Gallery" text="A look around." image="s6" />
+                    <Gallery names={["hero","band","s1","s2","s3","s4","s5","s6"]} />
+        </>)}
         {page === "contact" && <Contact />}
       </main>
       <Footer />
