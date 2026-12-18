@@ -6,6 +6,8 @@ import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
 import { wants3D } from "./wants3d";
 import { href, page } from "./nav";
+import { Marquee, Stats, useFlair } from "./flair";
+import { CoursePicker, STATS, WORDS } from "./extras";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
 const Hero3D = lazy(() => import("./Hero3D"));
@@ -131,6 +133,10 @@ function Home() {
         </dl>
       </section>
 
+      <Stats items={STATS} />
+      <CoursePicker />
+      <Marquee words={WORDS} />
+
       <Steps title="How admission works" steps={[
         ["Ask about a demo class", "Message on WhatsApp and pick a batch that suits your timing."],
         ["Sit in a class", "See how the teacher explains before you decide anything."],
@@ -146,7 +152,7 @@ function Home() {
 }
 
 function Batches() {
-  const [courseId, setCourseId] = useState(CENTRE.courses[0].id);
+  const [courseId, setCourseId] = useState(() => CENTRE.courses.find((c) => c.id === new URLSearchParams(location.search).get("course"))?.id ?? CENTRE.courses[0].id);
   const course = CENTRE.courses.find((c) => c.id === courseId)!;
   const batches = batchesFor(CENTRE.batches, courseId) as Batch[];
   const [batchName, setBatchName] = useState("");
@@ -295,6 +301,7 @@ function Contact() {
 
 export default function App(): ReactNode {
   useFx();
+  useFlair();
   return (
     <>
       <Header />
