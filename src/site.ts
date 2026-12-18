@@ -4,6 +4,7 @@ export const CENTRE = {
   tagline: "Coaching classes in Bokaro Steel City",
   // 10-digit mobile without +91. Empty: WhatsApp asks which contact, Call is hidden.
   phone: "",
+  hoursText: "Mon to Sat, 9:00 am to 8:00 pm",
   address: "Sector 4, Bokaro Steel City, Jharkhand (sample address)",
   mapQuery: "Sector 4, Bokaro Steel City",
   courses: [

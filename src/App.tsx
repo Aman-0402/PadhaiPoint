@@ -1,10 +1,11 @@
-import { lazy, Suspense, useState, type FormEvent } from "react";
+import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
 import { MapPin, MessageCircle, Phone } from "lucide-react";
 import { batchesFor, enquiryMessage, whatsappUrl } from "./logic.js";
 import { CENTRE, DEVELOPER } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Steps } from "./sections";
 import { wants3D } from "./wants3d";
+import { href, page } from "./nav";
 
 // Three.js is a separate file that only the visitors who get the 3D hero download.
 const Hero3D = lazy(() => import("./Hero3D"));
@@ -14,9 +15,137 @@ type Batch = (typeof CENTRE.batches)[number];
 const directions = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(CENTRE.mapQuery)}`;
 const ask = whatsappUrl(CENTRE.phone, `Hello ${CENTRE.name}, I want to know about admission.`);
 
-export default function App() {
-  useFx();
+const NAV = [["Home", ""], ["Courses", "batches/"], ["About", "about/"], ["Contact", "contact/"]] as const;
+const current = { home: "", main: "batches/", about: "about/", contact: "contact/" }[page];
+
+function Header() {
+  return (
+    <>
+      <p className="bg-chalk px-4 py-2 text-center text-sm font-semibold text-board">
+        Sample website. Names, batches and address are placeholders.
+      </p>
+      <header className="sticky top-0 z-20 bg-board/95 text-white backdrop-blur">
+        <div className="wrap flex items-center justify-between gap-3 py-3">
+          <a href={href("")} className="text-xl font-extrabold">{CENTRE.name}</a>
+          <nav aria-label="Pages" className="hidden gap-6 md:flex">
+            {NAV.map(([label, slug]) => (
+              <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>
+            ))}
+          </nav>
+          <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire</a>
+        </div>
+      </header>
+    </>
+  );
+}
+
+function Footer() {
+  return (
+    <>
+      <footer className="bg-board pb-24 pt-8 text-sm text-white/80 md:pb-8">
+        <div className="wrap grid gap-6 md:grid-cols-3">
+          <div>
+            <p className="text-lg font-extrabold text-white">{CENTRE.name}</p>
+            <p>{CENTRE.tagline}</p>
+            <p className="mt-2">{CENTRE.hoursText}</p>
+          </div>
+          <nav aria-label="Footer pages" className="flex flex-wrap gap-x-5 gap-y-1">
+            {NAV.map(([label, slug]) => <a key={label} href={href(slug)} className="hover:underline">{label}</a>)}
+          </nav>
+          <p className="md:text-right">
+            Website by {DEVELOPER.phone
+              ? <a className="font-bold text-chalk underline" href={whatsappUrl(DEVELOPER.phone, `I want a website like ${CENTRE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a>
+              : <span className="font-bold">{DEVELOPER.name}</span>}
+          </p>
+        </div>
+      </footer>
+
+      <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-line bg-white p-3 md:hidden">
+        {CENTRE.phone && <a className="btn flex-1" href={`tel:+91${CENTRE.phone}`}><Phone size={18} aria-hidden />Call</a>}
+        <a className="btn flex-1" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+        <a className="btn btn-chalk flex-1" href={href("batches/#enquire")}>Enquire</a>
+      </nav>
+    </>
+  );
+}
+
+/** Short photo banner that opens every page except Home. */
+function PageHead({ title, text, image = "band" }: { title: string; text: string; image?: string }) {
+  return (
+    <section className="hero-photo flex min-h-[34svh] items-center py-12 text-white [--shade:linear-gradient(90deg,oklch(22%_0.05_165/0.94)_22%,oklch(22%_0.05_165/0.65)_65%,oklch(22%_0.05_165/0.4))]">
+      <img src={photo(image)} alt="" fetchPriority="high" />
+      <div className="wrap relative">
+        <h1 className="text-5xl font-extrabold leading-tight md:text-7xl"><Words text={title} /></h1>
+        <p className="mt-3 max-w-xl text-lg text-white/90">{text}</p>
+      </div>
+    </section>
+  );
+}
+
+function Home() {
   const [show3D] = useState(wants3D);
+  return (
+    <>
+      <section className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(22%_0.05_165/0.94)_22%,oklch(22%_0.05_165/0.65)_60%,oklch(22%_0.05_165/0.3))]">
+        <img src={photo("hero")} alt="" fetchPriority="high" />
+        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
+        <div className="wrap relative">
+          <p className="font-bold uppercase tracking-widest text-chalk">{CENTRE.tagline}</p>
+          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-none tracking-tight text-balance md:text-7xl 2xl:text-8xl">
+            <Words text="Padhai that stays in the head, not only in the notebook" />
+          </h1>
+          <p className="mt-6 max-w-xl text-lg text-white/85">Pick your class, see the batch timings and ask about a demo class.</p>
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a className="btn btn-chalk" href={href("batches/")}>See batch timings</a>
+            <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+          </div>
+        </div>
+      </section>
+
+      <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
+
+      <section className="wrap py-14">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <h2 className="title" data-reveal>What we teach</h2>
+          <a className="btn" href={href("batches/")}>All batches</a>
+        </div>
+        <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {CENTRE.courses.map((c) => (
+            <li key={c.id} data-reveal data-tilt className="rounded-2xl border border-line bg-white p-6 shadow-sm">
+              <h3 className="text-xl font-extrabold">{c.name}</h3>
+              <p className="mt-2 text-muted">{c.text}</p>
+              <a className="mt-4 inline-block font-bold underline" href={href("batches/")}>See timings</a>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="bg-chalk/35 py-14">
+        <dl className="wrap grid gap-8 md:grid-cols-3">
+          {CENTRE.points.map(([title, text]) => (
+            <div key={title} data-reveal data-tilt className="rounded-2xl bg-white p-6 shadow-sm">
+              <dt className="text-2xl font-extrabold">{title}</dt>
+              <dd className="mt-1 text-lg">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <Steps title="How admission works" steps={[
+        ["Ask about a demo class", "Message on WhatsApp and pick a batch that suits your timing."],
+        ["Sit in a class", "See how the teacher explains before you decide anything."],
+        ["Join the batch", "Fill the admission form at the centre. Fees are told in person."],
+      ]} />
+
+      <Band image="band" title="Ready for a demo class?">
+        <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire now</a>
+        <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+      </Band>
+    </>
+  );
+}
+
+function Batches() {
   const [courseId, setCourseId] = useState(CENTRE.courses[0].id);
   const course = CENTRE.courses.find((c) => c.id === courseId)!;
   const batches = batchesFor(CENTRE.batches, courseId) as Batch[];
@@ -34,154 +163,152 @@ export default function App() {
 
   return (
     <>
-      <p className="bg-chalk px-4 py-2 text-center text-sm font-semibold text-board">
-        Sample website. Names, batches and address are placeholders.
-      </p>
-
-      <header className="sticky top-0 z-20 bg-board/95 text-white backdrop-blur">
-        <div className="wrap flex items-center justify-between gap-3 py-3">
-          <a href="#top" className="text-xl font-extrabold">{CENTRE.name}</a>
-          <nav className="hidden gap-6 md:flex">
-            <a href="#batches">Courses and batches</a><a href="#results">Results</a><a href="#visit">Visit</a>
-          </nav>
-          <a className="btn btn-chalk" href="#enquire">Enquire</a>
+      <PageHead title="Courses and batches" text="Choose a class, check the timing and send an enquiry." image="s1" />
+      <section className="wrap py-14">
+        <h2 className="title" data-reveal>Find your batch</h2>
+        <div role="group" aria-label="Course" className="mt-5 flex flex-wrap gap-2">
+          {CENTRE.courses.map((c) => (
+            <button key={c.id} className="btn aria-pressed:border-board aria-pressed:bg-board aria-pressed:text-white"
+              aria-pressed={c.id === courseId} onClick={() => { setCourseId(c.id); setBatchName(""); }}>
+              {c.name}
+            </button>
+          ))}
         </div>
-      </header>
 
-      <section id="top" className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(22%_0.05_165/0.94)_22%,oklch(22%_0.05_165/0.65)_60%,oklch(22%_0.05_165/0.3))]">
-        <img src={photo("hero")} alt="" fetchPriority="high" />
-        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
-        <div className="wrap relative">
-          <p className="font-bold uppercase tracking-widest text-chalk">{CENTRE.tagline}</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-none tracking-tight text-balance md:text-7xl 2xl:text-8xl">
-            <Words text="Padhai that stays in the head, not only in the notebook" />
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/85">Pick your class, see the batch timings and ask about a demo class.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-chalk" href="#batches">See batch timings</a>
-            <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+        <div className="mt-8 grid gap-8 lg:grid-cols-[3fr_2fr]">
+          <div>
+            <p className="text-lg text-muted">{course.text}</p>
+            <ul className="mt-4 border-t-2 border-board">
+              {batches.map((b) => (
+                <li key={b.name} className="grid gap-1 border-b border-line py-4 sm:grid-cols-[1fr_auto] sm:items-center">
+                  <div>
+                    <h3 className="font-bold">{b.name}</h3>
+                    <p className="text-muted">{b.days}</p>
+                  </div>
+                  <p className="text-xl font-bold tabular-nums">{b.time}</p>
+                </li>
+              ))}
+            </ul>
+            <p className="mt-4 text-muted">Fees: ask on WhatsApp or visit the centre.</p>
+          </div>
+
+          <form id="enquire" onSubmit={send} className="grid scroll-mt-20 content-start gap-4 rounded-2xl border-2 border-board bg-white p-5 sm:p-6 lg:sticky lg:top-20">
+            <h3 className="text-xl font-extrabold">Admission enquiry: {course.name}</h3>
+            <label className="label">Student name
+              <input className="field" name="student" required maxLength={60} pattern=".*\S.*" autoComplete="name" />
+            </label>
+            <label className="label">Batch
+              <select className="field" value={chosen.name} onChange={(e) => setBatchName(e.target.value)}>
+                {batches.map((b) => <option key={b.name}>{b.name}</option>)}
+              </select>
+            </label>
+            <label className="label">Question (optional)
+              <textarea className="field min-h-20 py-2" name="note" maxLength={300} />
+            </label>
+            <button className="btn btn-chalk" type="submit"><MessageCircle size={18} aria-hidden />Send on WhatsApp</button>
+            <p className="text-sm text-muted">Opens WhatsApp with your details filled in. This website stores nothing.</p>
+          </form>
+        </div>
+      </section>
+    </>
+  );
+}
+
+function About() {
+  return (
+    <>
+      <PageHead title="About the centre" text="Small batches, weekly tests and a teacher who knows your name." image="s5" />
+      <section className="wrap grid items-center gap-10 py-14 lg:grid-cols-2">
+        <div data-reveal>
+          <h2 className="title">Teaching that sticks</h2>
+          <p className="mt-4 text-lg text-muted">
+            PadhaiPoint is a sample coaching centre. Replace this text with the centre's own story: who teaches, since when, and what
+            makes the classes different.
+          </p>
+          <p className="mt-3 text-lg text-muted">Everything on this page is placeholder text and stock photography.</p>
+        </div>
+        <Pic name="s2" alt="" className="aspect-[4/3] rounded-3xl" />
+      </section>
+
+      <section className="bg-chalk/35 py-14">
+        <dl className="wrap grid gap-8 md:grid-cols-3">
+          {CENTRE.points.map(([title, text]) => (
+            <div key={title} data-reveal data-tilt className="rounded-2xl bg-white p-6 shadow-sm">
+              <dt className="text-2xl font-extrabold">{title}</dt>
+              <dd className="mt-1 text-lg">{text}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section className="wrap py-14">
+        <h2 className="title" data-reveal>Our results</h2>
+        <p className="mt-2 text-muted">Space for your real students, shown with their permission.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
+          {[1, 2, 3, 4].map((n) => (
+            <li key={n} data-reveal data-tilt className="relative overflow-hidden rounded-2xl border-2 border-dashed border-line">
+              <Pic alt="" className="aspect-square" />
+              <span className="absolute inset-x-0 bottom-0 grid bg-white/85 p-3 text-center text-muted backdrop-blur">
+                <span className="font-bold">Student photo</span>
+                <span className="text-sm">Name, exam, marks</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <Faq items={[
+        ["Is there a demo class?", "Ask on WhatsApp. A real centre would tell you the next free demo."],
+        ["Do parents get updates?", "Yes. Weekly test marks are shared with parents."],
+        ["Can I change my batch later?", "Usually yes, if the other batch has space. Ask the centre."],
+        ["What are the fees?", "Not shown on this sample. A real centre lists them or answers on WhatsApp."],
+      ]} />
+    </>
+  );
+}
+
+function Contact() {
+  return (
+    <>
+      <PageHead title="Contact" text="Visit the centre or ask a question on WhatsApp." image="s4" />
+      <section className="wrap grid gap-8 py-14 md:grid-cols-3">
+        <div data-reveal>
+          <h2 className="text-2xl font-extrabold">Hours</h2>
+          <p className="mt-2 text-lg">{CENTRE.hoursText}</p>
+        </div>
+        <div data-reveal>
+          <h2 className="text-2xl font-extrabold">Address</h2>
+          <p className="mt-2 text-lg text-muted">{CENTRE.address}</p>
+          <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
+        </div>
+        <div data-reveal>
+          <h2 className="text-2xl font-extrabold">Ask us</h2>
+          <p className="mt-2 text-lg text-muted">Admission, fees or a demo class.</p>
+          <div className="mt-4 flex flex-wrap gap-2">
+            <a className="btn btn-chalk" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+            <a className="btn" href={href("batches/#enquire")}>Send enquiry</a>
           </div>
         </div>
       </section>
+      <Band image="band" title="Come and sit in a class">
+        <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire now</a>
+      </Band>
+    </>
+  );
+}
 
-      <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
-
+export default function App(): ReactNode {
+  useFx();
+  return (
+    <>
+      <Header />
       <main>
-        <section id="batches" className="wrap py-14">
-          <h2 className="title" data-reveal>Find your batch</h2>
-          <div role="group" aria-label="Course" className="mt-5 flex flex-wrap gap-2">
-            {CENTRE.courses.map((c) => (
-              <button key={c.id} className="btn aria-pressed:border-board aria-pressed:bg-board aria-pressed:text-white"
-                aria-pressed={c.id === courseId} onClick={() => { setCourseId(c.id); setBatchName(""); }}>
-                {c.name}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-8 grid gap-8 lg:grid-cols-[3fr_2fr]">
-            <div>
-              <p className="text-lg text-muted">{course.text}</p>
-              <ul className="mt-4 border-t-2 border-board">
-                {batches.map((b) => (
-                  <li key={b.name} className="grid gap-1 border-b border-line py-4 sm:grid-cols-[1fr_auto] sm:items-center">
-                    <div>
-                      <h3 className="font-bold">{b.name}</h3>
-                      <p className="text-muted">{b.days}</p>
-                    </div>
-                    <p className="text-xl font-bold tabular-nums">{b.time}</p>
-                  </li>
-                ))}
-              </ul>
-              <p className="mt-4 text-muted">Fees: ask on WhatsApp or visit the centre.</p>
-            </div>
-
-            <form id="enquire" onSubmit={send} className="grid scroll-mt-20 content-start lg:sticky lg:top-20 gap-4 rounded-2xl border-2 border-board bg-white p-5 sm:p-6">
-              <h3 className="text-xl font-extrabold">Admission enquiry: {course.name}</h3>
-              <label className="label">Student name
-                <input className="field" name="student" required maxLength={60} pattern=".*\S.*" autoComplete="name" />
-              </label>
-              <label className="label">Batch
-                <select className="field" value={chosen.name} onChange={(e) => setBatchName(e.target.value)}>
-                  {batches.map((b) => <option key={b.name}>{b.name}</option>)}
-                </select>
-              </label>
-              <label className="label">Question (optional)
-                <textarea className="field min-h-20 py-2" name="note" maxLength={300} />
-              </label>
-              <button className="btn btn-chalk" type="submit"><MessageCircle size={18} aria-hidden />Send on WhatsApp</button>
-              <p className="text-sm text-muted">Opens WhatsApp with your details filled in. This website stores nothing.</p>
-            </form>
-          </div>
-        </section>
-
-        <section className="bg-chalk/35 py-14">
-          <dl className="wrap grid gap-8 md:grid-cols-3">
-            {CENTRE.points.map(([title, text]) => (
-              <div key={title} data-reveal data-tilt className="rounded-2xl bg-white p-6 shadow-sm">
-                <dt className="text-2xl font-extrabold">{title}</dt>
-                <dd className="mt-1 text-lg">{text}</dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-
-        <Steps title="How admission works" steps={[
-          ["Ask about a demo class", "Message on WhatsApp and pick a batch that suits your timing."],
-          ["Sit in a class", "See how the teacher explains before you decide anything."],
-          ["Join the batch", "Fill the admission form at the centre. Fees are told in person."],
-        ]} />
-
-        <section id="results" className="wrap py-14">
-          <h2 className="title" data-reveal>Our results</h2>
-          <p className="mt-2 text-muted">Space for your real students, shown with their permission.</p>
-          <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
-            {[1, 2, 3, 4].map((n) => (
-              <li key={n} data-reveal data-tilt className="relative overflow-hidden rounded-2xl border-2 border-dashed border-line">
-                <Pic alt="" className="aspect-square" />
-                <span className="absolute inset-x-0 bottom-0 grid bg-white/85 p-3 text-center text-muted backdrop-blur">
-                  <span className="font-bold">Student photo</span>
-                  <span className="text-sm">Name, exam, marks</span>
-                </span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <Faq items={[
-          ["Is there a demo class?", "Ask on WhatsApp. A real centre would tell you the next free demo."],
-          ["Do parents get updates?", "Yes. Weekly test marks are shared with parents."],
-          ["Can I change my batch later?", "Usually yes, if the other batch has space. Ask the centre."],
-          ["What are the fees?", "Not shown on this sample. A real centre lists them or answers on WhatsApp."],
-        ]} />
-
-        <Band image="band" title="Ready for a demo class?">
-          <a className="btn btn-chalk" href="#enquire">Enquire now</a>
-          <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-        </Band>
-
-        <section id="visit" className="wrap py-14">
-          <h2 className="title" data-reveal>Visit the centre</h2>
-          <p className="mt-3 text-muted">{CENTRE.address}</p>
-          <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
-        </section>
+        {page === "home" && <Home />}
+        {page === "main" && <Batches />}
+        {page === "about" && <About />}
+        {page === "contact" && <Contact />}
       </main>
-
-      <footer className="bg-board pb-24 pt-6 text-sm text-white/80 md:pb-6">
-        <div className="wrap flex flex-wrap justify-between gap-3">
-          <p>{CENTRE.name}, {CENTRE.tagline}</p>
-          <p>
-            Website by {DEVELOPER.phone
-              ? <a className="font-bold text-chalk underline" href={whatsappUrl(DEVELOPER.phone, `I want a website like ${CENTRE.name}.`)} target="_blank" rel="noreferrer">{DEVELOPER.name}</a>
-              : <span className="font-bold">{DEVELOPER.name}</span>}
-          </p>
-        </div>
-      </footer>
-
-      <nav aria-label="Quick actions" className="fixed inset-x-0 bottom-0 flex gap-2 border-t border-line bg-white p-3 md:hidden">
-        {CENTRE.phone && <a className="btn flex-1" href={`tel:+91${CENTRE.phone}`}><Phone size={18} aria-hidden />Call</a>}
-        <a className="btn flex-1" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
-        <a className="btn btn-chalk flex-1" href="#enquire">Enquire</a>
-      </nav>
+      <Footer />
     </>
   );
 }
