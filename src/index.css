@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./fx.css";
 @import "@fontsource-variable/bricolage-grotesque";
 
 @theme {
@@ -10,6 +11,7 @@
   --color-line: oklch(86% 0.02 140);
 }
 
+html { font-size: clamp(100%, 0.45vw + 0.5rem, 112.5%); }
 html {
   scroll-behavior: smooth;
 }
@@ -26,7 +28,7 @@ body {
 }
 
 @utility wrap {
-  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+  @apply mx-auto w-full max-w-[1550px] px-4 sm:px-6 lg:px-10 xl:px-14;
 }
 
 @utility label {
@@ -57,6 +59,7 @@ body {
     transform: scale(0.97);
   }
 
+  .btn:hover { transform: translateY(-2px); }
   .btn-chalk {
     border-color: var(--color-chalk);
     background: var(--color-chalk);
@@ -74,3 +77,7 @@ body {
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--color-board);
 }
+
+:root { --accent: var(--color-board); --on-accent: #fff; --surface: #fff; }
+section[id] { scroll-margin-top: 4.5rem; }
+@utility title { @apply text-4xl font-extrabold md:text-5xl; }
