@@ -13,3 +13,5 @@ Replace them with the owner's own photos.
 | s4.webp | CC0 | https://commons.wikimedia.org/wiki/File:Wake_Tech_esports_team_plays_video_games_in_computer_lab_02.jpg |
 | s5.webp | CC0 | https://commons.wikimedia.org/wiki/File:Rungta_College_Infrastructure_-_Computer_Lab.jpg |
 | s6.webp | CC0 | https://commons.wikimedia.org/wiki/File:Wake_Tech_esports_team_plays_video_games_in_computer_lab_06.jpg |
+
+`subject-*.webp` are not photos: they are drawn by this site's own 3D models (`src/stills.ts`).

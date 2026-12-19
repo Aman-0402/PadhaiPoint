@@ -11,12 +11,11 @@ A frontend-only sample website for coaching centres, shown to business owners in
 
 | Page | URL | What it holds |
 |---|---|---|
-| Home | `/` | Hero with a 3D scene, stats strip, the signature tool, marquee, steps, FAQ |
-| Batches | `/batches/` | Main page: the full offer and the booking or order form |
-| About | `/about/` | Story and team |
+| Home | `/` | 3D chalkboard with a model for each subject, courses, course picker, steps |
+| Batches | `/batches/` | Main page: batches, admission enquiry and the week timetable |
+| About | `/about/` | Story, practice tests, questions |
 | Gallery | `/gallery/` | Photo grid |
 | Contact | `/contact/` | Address, hours, WhatsApp |
 
-
-**Try it:** the interactive tool on the Home page (see the live site).
+**Try it:** take a five question practice test from the Home page and send the score on WhatsApp.
 

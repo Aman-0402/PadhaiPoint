@@ -20,7 +20,7 @@ English. No backend.
 
 - Live: https://aman-0402.github.io/PadhaiPoint/
 - Code: https://github.com/Aman-0402/PadhaiPoint
-- Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll), Three.js (hero only).
+- Stack: React 19, TypeScript, Vite 8, Tailwind CSS 4, lucide-react, Lenis (smooth scroll), Three.js (hero and intro, desktop only).
 
 ## Pages
 
@@ -28,20 +28,23 @@ Separate HTML files, built by Vite (`build.rollupOptions.input` in `vite.config.
 
 | URL | Page | Holds |
 |---|---|---|
-| `/` | Home | Hero with 3D object, photo strip, highlights, steps, closing band |
-| `/batches/` | Main | Course tabs, timetable and the enquiry form |
-| `/about/` | About | Story, photo, FAQ |
-| `/contact/` | Contact | Hours, address, map link, WhatsApp |
+| `/` | Home | 3D chalkboard with a model per subject, photo strip, courses, course picker, steps, closing band |
+| `/batches/` | Main | Course tabs, batches, the enquiry form and the week timetable |
+| `/about/` | About | Story, practice tests, results spaces, FAQ |
+| `/gallery/` | Gallery | Photos and subject pictures |
+| `/contact/` | Contact | Hours, address, map link, WhatsApp, week timetable |
 
 To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in `vite.config.ts`, add it to `NAV` and `App`.
 
 ## What the site has
 
-- Course tabs and batch timetable
-- Admission enquiry that opens WhatsApp with the batch filled in
-- Space for real student results
-- Phone action bar
-- Photo hero, scroll animation, card tilt, photo strip, how-it-works steps, questions and closing photo band
+- Intro: books stack, a graduation cap drops, an atom orbit circles them; once per session, `?intro` replays it, Skip button, none with reduced motion, chalk drawing on phones
+- 3D chalkboard with a live model for maths, physics, chemistry, biology and computer (chips, arrows, drag, click, pause)
+- Five question practice test per subject with the reason for each answer; the score can be sent on WhatsApp (the lead)
+- Week at a glance: every batch by day, filtered by course
+- Course tabs, batches and the admission enquiry that opens WhatsApp with the batch filled in
+- Spaces for real student results
+- Phone action bar, photo strip, scroll animation, card tilt, steps, questions and closing photo band
 
 ## File map
 
@@ -51,13 +54,18 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/App.tsx` | All four pages (home, batches, about, contact) plus the shared header, footer and phone bar. `page` decides which one renders. |
 | `src/nav.ts` | `page` (read from `data-page` on the html element) and `href()` for links that work under the base path |
 | `index.html`, `batches/index.html`, `about/index.html`, `contact/index.html` | One real HTML file per page, each with its own title and `data-page`. All load the same script. |
-| `src/logic.js` | batch filter and enquiry message. Tested in `test/`. |
+| `src/logic.js` | batch filter, enquiry message, day lists, test marks and score message. Tested in `test/`. |
 | `src/fx.tsx` | Scroll reveal, card tilt, smooth scroll (Lenis), headline words, photo strip, photo placeholder |
 | `src/fx.css` | Shared animations and reduced-motion switch-off |
 | `src/sections.tsx` | How-it-works steps, questions and closing band |
-| `src/Hero3D.tsx`, `src/wants3d.ts` | 3D object in the hero, loaded on demand |
+| `src/Classroom.tsx`, `src/board3d.ts`, `src/models.ts` | The hero: chips and card, the 3D chalkboard scene, and one model per subject |
+| `src/quiz.ts`, `src/PracticeTest.tsx` | Subjects and sample questions; the practice test dialog |
+| `src/Week.tsx` | The week timetable |
+| `src/Loader.tsx`, `src/loader3d.ts` | The intro |
+| `src/studio.ts`, `src/kit.ts`, `src/wants3d.ts` | Renderer, lights and shape helpers; who gets 3D (`wants3d.ts` must not import Three.js) |
+| `src/stills.ts` | Dev only: renders `public/photos/subject-*.webp` from the same models |
 | `src/index.css` | Theme colours, fonts, buttons |
-| `public/photos/` | hero, band, s1 to s6 (webp) |
+| `public/photos/` | hero, band, s1 to s6 (stock) and subject-* (rendered), all webp |
 | `PHOTOS.md` | Source and licence of every photo |
 | `vite.config.ts` | Base path `/PadhaiPoint/` and the Content Security Policy added at build |
 | `.github/workflows/pages.yml` | Test, type check, build and deploy on every push |
@@ -70,6 +78,10 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-20: upgrade. 3D chalkboard hero with five subject models, practice tests that send the score on WhatsApp, week
+  timetable, books-and-cap intro, course pictures rendered from the models, new contact cards. Cursor glow removed. Fixed
+  missing spaces in animated headings and the invisible second marquee row. Checked: tests, type check, build, axe (0
+  violations, including the test dialog), no sideways scroll 320 to 2560px, no console errors.
 - 2026-12-18: added README.md (what the site is, live link, pages).
 - First version of the demo: features above, tests, GitHub Pages deploy.
 - Redesign to the shared demo-site rules: width up to 1550px, CC0 stock photos with animated placeholders, scroll reveal, card tilt, photo strip, smooth scrolling, sticky header, steps, questions, closing band, Content Security Policy.
@@ -85,6 +97,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Still to do
 
-- Real business name, phone number, address and prices from the client (`src/site.ts`).
-- The owner's own photos in place of the stock ones.
-- Accessibility audit, speed budget and uptime monitoring have not been done.
+- Real business name, phone number, address, batches and fees from the client (`src/site.ts`).
+- The teacher should check and replace the sample questions (`src/quiz.ts`).
+- The owner's own photos in place of the stock ones; real results with permission.
+- Speed budget, a real-phone check, a screen reader check and uptime monitoring have not been done.

@@ -97,3 +97,78 @@ section[id] { scroll-margin-top: 4.5rem; }
 @media (max-width: 47.99rem) {
   header nav[aria-label="Pages (phone)"] { mask-image: linear-gradient(90deg, #000 90%, transparent); scrollbar-width: none; }
 }
+
+/* First screen: the classroom. */
+.class-hero { position: relative; overflow: clip; background: radial-gradient(70% 80% at 70% 40%, oklch(38% 0.07 165), transparent 70%), oklch(21% 0.04 165); }
+.classroom { display: grid; gap: 0.75rem; min-width: 0; }
+.classroom-chips { --accent: var(--color-chalk); --on-accent: var(--color-board); justify-content: center; }
+.classroom-stage { height: 24rem; touch-action: pan-y; }
+.classroom-stage canvas { display: block; width: 100%; height: 100%; border-radius: 1rem; animation: intro-up 0.8s ease both; }
+@media (min-width: 1024px) { .classroom-stage { height: clamp(20rem, calc(100svh - 21rem), 40rem); } }
+.classroom-flat { width: 100%; height: auto; border-radius: 1rem; border: 8px solid #8a5a35; animation: intro-up 0.5s ease both; }
+.classroom-card { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.5rem 0.75rem; border: 1px solid color-mix(in oklab, var(--color-chalk) 45%, transparent); border-radius: 1rem; background: oklch(16% 0.035 165 / 0.85); padding: 0.75rem; }
+.classroom-info { flex: 1; min-width: 12rem; text-align: center; animation: intro-up 0.4s ease both; }
+.classroom-courses { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 1rem; }
+.classroom-courses a { display: inline-flex; min-height: 2.75rem; align-items: center; color: var(--color-chalk); font-weight: 700; text-decoration: underline; text-underline-offset: 4px; }
+.classroom-round { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; border: 1.5px solid color-mix(in oklab, var(--color-chalk) 45%, transparent); color: var(--color-chalk); cursor: pointer; }
+.classroom-round:hover { background: rgb(255 255 255 / 0.1); }
+@media (max-width: 47.99rem) { .classroom-chips { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: none; mask-image: linear-gradient(90deg, #000 88%, transparent); } .classroom-chips > * { flex: none; } .classroom-info { order: -1; flex-basis: 100%; } .classroom-quiz { flex: 1; } }
+.class-hero :focus-visible { outline-color: var(--color-chalk); }
+
+.course-card { overflow: hidden; border: 1px solid var(--color-line); border-radius: 1rem; background: white; box-shadow: 0 1px 4px rgb(0 0 0 / 0.06); }
+.course-card img { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; transition: scale 0.6s ease; }
+.course-card:hover img { scale: 1.06; }
+
+/* The week. */
+.week { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; margin-top: 1.5rem; }
+@media (min-width: 40rem) { .week { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 72rem) { .week { grid-template-columns: repeat(7, minmax(0, 1fr)); } }
+.week-day { display: grid; align-content: start; gap: 0.5rem; border: 1px solid var(--color-line); border-radius: 0.9rem; background: white; padding: 0.6rem; }
+.week-day h3 { border-bottom: 2px solid var(--color-board); padding-bottom: 0.25rem; font-weight: 800; }
+.week-batch { display: grid; min-height: 2.75rem; border-radius: 0.6rem; padding: 0.4rem 0.55rem; color: white; font-size: 0.8rem; line-height: 1.3; animation: intro-up 0.35s ease both; }
+.week-batch:hover { filter: brightness(1.15); }
+.week-dot { display: inline-block; width: 0.7rem; height: 0.7rem; margin-right: 0.45rem; border-radius: 99px; }
+
+/* Practice test. */
+html.looking, html.looking body { overflow: hidden; }
+.quiz { margin: auto; width: min(40rem, calc(100vw - 1rem)); max-height: calc(100svh - 1rem); overflow: auto; border: 0; border-top: 0.5rem solid #8a5a35; border-radius: 1.25rem; padding: 1.25rem; background: var(--color-page); color: var(--color-board); --accent: var(--color-board); --on-accent: white; }
+.quiz::backdrop { background: oklch(15% 0.03 165 / 0.82); }
+.quiz[open] { animation: intro-up 0.3s ease; }
+@media (max-width: 40rem) { .quiz .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 0.25rem; scrollbar-width: none; } .quiz .chips > * { flex: none; } }
+.quiz-close { display: grid; place-items: center; flex: none; width: 2.75rem; height: 2.75rem; border-radius: 99px; border: 1px solid var(--color-line); background: white; cursor: pointer; }
+.quiz-bar { height: 0.4rem; margin-block: 1rem; border-radius: 99px; background: var(--color-line); overflow: hidden; }
+.quiz-bar i { display: block; height: 100%; background: var(--color-board); transition: width 0.35s ease; }
+.quiz-step { display: grid; gap: 0.9rem; animation: intro-up 0.3s ease; }
+.quiz-option { display: flex; min-height: 3rem; align-items: center; justify-content: space-between; gap: 0.5rem; border: 2px solid var(--color-line); border-radius: 0.8rem; background: white; padding: 0.5rem 0.9rem; font-weight: 700; text-align: left; cursor: pointer; }
+.quiz-option:hover:not(:disabled) { border-color: var(--color-board); }
+.quiz-option:disabled { cursor: default; }
+.quiz-option.right { border-color: #1f7a4d; background: #dcf3e5; }
+.quiz-option.wrong { border-color: #b3352b; background: #fbe3e0; }
+.quiz-why { border-left: 0.3rem solid var(--color-chalk); background: white; border-radius: 0.5rem; padding: 0.6rem 0.8rem; }
+.quiz .btn:disabled { opacity: 0.45; cursor: default; }
+.btn-board { background: var(--color-board); border-color: var(--color-board); color: white; }
+.quiz-score { display: grid; place-items: center; width: 9rem; height: 9rem; border-radius: 99px; background: conic-gradient(var(--color-board) calc(var(--p) * 1%), var(--color-line) 0); }
+.quiz-score strong { display: grid; place-content: center; grid-auto-flow: column; align-items: baseline; width: 7rem; height: 7rem; border-radius: 99px; background: var(--color-page); font-size: 3rem; }
+.quiz-score span { font-size: 1.25rem; color: var(--color-muted); }
+
+.visit-card { display: grid; justify-items: start; align-content: start; gap: 0.75rem; border: 1px solid var(--color-line); border-top: 3px solid var(--color-board); border-radius: 1rem; background: white; padding: 1.5rem; }
+.visit-card > svg { color: var(--color-board); width: 2rem; height: 2rem; }
+.visit-card h2 { font-size: 1.6rem; font-weight: 800; }
+.visit-card p { font-size: 1.1rem; color: var(--color-muted); }
+
+.result-slot { display: grid; place-content: center; justify-items: center; gap: 0.35rem; aspect-ratio: 1; border-radius: 1rem; border: 6px solid #8a5a35; background: radial-gradient(90% 80% at 50% 30%, oklch(36% 0.06 165), oklch(24% 0.045 165)); color: white; text-align: center; padding: 0.5rem; }
+.result-slot > svg { color: var(--color-chalk); }
+
+/* Intro. */
+html.intro, html.intro body { overflow: hidden; }
+.intro-screen { background: radial-gradient(90% 70% at 50% 45%, oklch(36% 0.07 165), oklch(15% 0.03 165) 75%); }
+.intro-screen.go { animation: intro-out 0.5s ease 4.1s forwards; }
+@keyframes intro-out { to { opacity: 0; visibility: hidden; } }
+.intro-name { text-shadow: 0 4px 28px rgb(0 0 0 / 0.75); animation: intro-up 0.7s cubic-bezier(0.23, 1, 0.32, 1) 2.6s both; }
+.intro-tag { color: var(--color-chalk); animation: intro-up 0.7s ease 3s both; }
+@keyframes intro-up { from { opacity: 0; translate: 0 0.75rem; } }
+.intro-chalk { width: min(80vw, 19rem); margin-bottom: 6rem; }
+.draw { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 0.8s ease forwards; }
+.d1 { animation-delay: 0.1s; } .d2 { animation-delay: 0.65s; } .d3 { animation-delay: 1.25s; } .d4 { animation-delay: 2s; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@media (prefers-reduced-motion: reduce) { .classroom-flat, .classroom-info, .week-batch, .quiz-step { animation: none; } }

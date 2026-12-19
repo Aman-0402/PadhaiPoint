@@ -1,16 +1,19 @@
-import { lazy, Suspense, useState, type FormEvent, type ReactNode } from "react";
-import { MapPin, MessageCircle, Phone } from "lucide-react";
+import { useState, type FormEvent, type ReactNode } from "react";
+import { Clock, GraduationCap, MapPin, MessageCircle, PencilLine, Phone } from "lucide-react";
 import { batchesFor, enquiryMessage, whatsappUrl } from "./logic.js";
 import { CENTRE, DEVELOPER } from "./site";
 import { PhotoStrip, Pic, photo, useFx, Words } from "./fx";
 import { Band, Faq, Gallery, Steps } from "./sections";
-import { wants3D } from "./wants3d";
+import { Classroom } from "./Classroom";
+import { Quiz } from "./PracticeTest";
+import { Week } from "./Week";
+import { SUBJECTS, type SubjectId } from "./quiz";
 import { href, page } from "./nav";
 import { Marquee, Stats, useFlair } from "./flair";
 import { CoursePicker, STATS, WORDS } from "./extras";
 
-// Three.js is a separate file that only the visitors who get the 3D hero download.
-const Hero3D = lazy(() => import("./Hero3D"));
+// A picture for each course, rendered from the 3D subject models.
+const PICTURE: Record<string, SubjectId> = { "class-8-10": "maths", "class-11-12": "physics", "jee-neet": "chemistry", computer: "computer" };
 
 type Batch = (typeof CENTRE.batches)[number];
 
@@ -84,23 +87,23 @@ function PageHead({ title, text, image = "band" }: { title: string; text: string
   );
 }
 
-function Home() {
-  const [show3D] = useState(wants3D);
+function Home({ onQuiz }: { onQuiz: (subject: SubjectId) => void }) {
   return (
     <>
-      <section className="hero-photo flex min-h-[78svh] items-center py-14 text-white [--shade:linear-gradient(90deg,oklch(22%_0.05_165/0.94)_22%,oklch(22%_0.05_165/0.65)_60%,oklch(22%_0.05_165/0.3))]">
-        <img src={photo("hero")} alt="" fetchPriority="high" />
-        {show3D && <Suspense fallback={null}><Hero3D /></Suspense>}
-        <div className="wrap relative">
-          <p className="font-bold uppercase tracking-widest text-chalk">{CENTRE.tagline}</p>
-          <h1 className="mt-4 max-w-3xl text-5xl font-extrabold leading-none tracking-tight text-balance md:text-7xl 2xl:text-8xl">
-            <Words text="Padhai that stays in the head, not only in the notebook" />
-          </h1>
-          <p className="mt-6 max-w-xl text-lg text-white/85">Pick your class, see the batch timings and ask about a demo class.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <a className="btn btn-chalk" href={href("batches/")}>See batch timings</a>
-            <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+      <section className="class-hero text-white">
+        <div className="wrap grid items-center gap-6 py-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:py-5">
+          <div className="min-w-0">
+            <p className="font-bold uppercase tracking-widest text-chalk">{CENTRE.tagline}</p>
+            <h1 className="mt-4 text-4xl font-extrabold leading-none tracking-tight text-balance sm:text-5xl xl:text-6xl">
+              <Words text="Padhai that stays in the head, not only in the notebook" />
+            </h1>
+            <p className="mt-5 max-w-xl text-lg text-white/85">Pick your class, see the batch timings and ask about a demo class.</p>
+            <div className="mt-7 flex flex-wrap gap-3">
+              <a className="btn btn-chalk" href={href("batches/")}>See batch timings</a>
+              <a className="btn btn-ghost" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />Ask on WhatsApp</a>
+            </div>
           </div>
+          <Classroom onQuiz={onQuiz} />
         </div>
       </section>
 
@@ -113,10 +116,16 @@ function Home() {
         </div>
         <ul className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {CENTRE.courses.map((c) => (
-            <li key={c.id} data-reveal data-tilt className="rounded-2xl border border-line bg-white p-6 shadow-sm">
-              <h3 className="text-xl font-extrabold">{c.name}</h3>
-              <p className="mt-2 text-muted">{c.text}</p>
-              <a className="mt-4 inline-block font-bold underline" href={href("batches/")}>See timings</a>
+            <li key={c.id} data-reveal data-tilt className="course-card">
+              <img src={photo(`subject-${PICTURE[c.id]}`)} alt="" width={800} height={600} loading="lazy" decoding="async" />
+              <div className="p-5">
+                <h3 className="text-xl font-extrabold">{c.name}</h3>
+                <p className="mt-2 text-muted">{c.text}</p>
+                <div className="mt-3 flex flex-wrap items-center gap-x-4">
+                  <a className="inline-flex min-h-11 items-center font-bold underline" href={href(`batches/?course=${c.id}`)}>See timings</a>
+                  <button type="button" className="inline-flex min-h-11 cursor-pointer items-center gap-1 font-bold underline" aria-label={`Try a test: ${c.name}`} onClick={() => onQuiz(PICTURE[c.id])}><PencilLine size={16} aria-hidden />Try a test</button>
+                </div>
+              </div>
             </li>
           ))}
         </ul>
@@ -216,11 +225,12 @@ function Batches() {
           </form>
         </div>
       </section>
+      <Week />
     </>
   );
 }
 
-function About() {
+function About({ onQuiz }: { onQuiz: (subject: SubjectId) => void }) {
   return (
     <>
       <PageHead title="About the centre" text="Small batches, weekly tests and a teacher who knows your name." image="s5" />
@@ -244,16 +254,29 @@ function About() {
       </section>
 
       <section className="wrap py-14">
+        <h2 className="title" data-reveal>Check yourself in two minutes</h2>
+        <p className="mt-2 text-muted">Five questions, marked at once, with the reason for every answer.</p>
+        <ul className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+          {SUBJECTS.map((s) => (
+            <li key={s.id} data-reveal data-tilt className="course-card">
+              <button type="button" className="block w-full cursor-pointer text-left" onClick={() => onQuiz(s.id)}>
+                <img src={photo(`subject-${s.id}`)} alt="" width={800} height={600} loading="lazy" decoding="async" />
+                <span className="block p-4 text-lg font-extrabold">{s.name} test</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section className="wrap py-14">
         <h2 className="title" data-reveal>Our results</h2>
         <p className="mt-2 text-muted">Space for your real students, shown with their permission.</p>
         <ul className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
-            <li key={n} data-reveal data-tilt className="relative overflow-hidden rounded-2xl border-2 border-dashed border-line">
-              <Pic alt="" className="aspect-square" />
-              <span className="absolute inset-x-0 bottom-0 grid bg-white/85 p-3 text-center text-muted backdrop-blur">
-                <span className="font-bold">Student photo</span>
-                <span className="text-sm">Name, exam, marks</span>
-              </span>
+            <li key={n} data-reveal data-tilt className="result-slot">
+              <GraduationCap size={56} strokeWidth={1.4} aria-hidden />
+              <span className="font-extrabold">Student photo</span>
+              <span className="text-sm">Name, exam, marks</span>
             </li>
           ))}
         </ul>
@@ -273,25 +296,29 @@ function Contact() {
   return (
     <>
       <PageHead title="Contact" text="Visit the centre or ask a question on WhatsApp." image="s4" />
-      <section className="wrap grid gap-8 py-14 md:grid-cols-3">
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Hours</h2>
-          <p className="mt-2 text-lg">{CENTRE.hoursText}</p>
+      <section className="wrap grid gap-5 py-14 md:grid-cols-3">
+        <div data-reveal data-tilt className="visit-card">
+          <Clock aria-hidden />
+          <h2>Hours</h2>
+          <p>{CENTRE.hoursText}</p>
         </div>
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Address</h2>
-          <p className="mt-2 text-lg text-muted">{CENTRE.address}</p>
-          <a className="btn mt-4" href={directions} target="_blank" rel="noreferrer"><MapPin size={18} aria-hidden />Open in Google Maps</a>
+        <div data-reveal data-tilt className="visit-card">
+          <MapPin aria-hidden />
+          <h2>Address</h2>
+          <p>{CENTRE.address}</p>
+          <a className="btn" href={directions} target="_blank" rel="noreferrer">Open in Google Maps</a>
         </div>
-        <div data-reveal>
-          <h2 className="text-2xl font-extrabold">Ask us</h2>
-          <p className="mt-2 text-lg text-muted">Admission, fees or a demo class.</p>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <a className="btn btn-chalk" href={ask} target="_blank" rel="noreferrer"><MessageCircle size={18} aria-hidden />WhatsApp</a>
+        <div data-reveal data-tilt className="visit-card">
+          <MessageCircle aria-hidden />
+          <h2>Ask us</h2>
+          <p>Admission, fees or a demo class.</p>
+          <div className="flex flex-wrap gap-2">
+            <a className="btn btn-chalk" href={ask} target="_blank" rel="noreferrer">WhatsApp</a>
             <a className="btn" href={href("batches/#enquire")}>Send enquiry</a>
           </div>
         </div>
       </section>
+      <Week />
       <Band image="band" title="Come and sit in a class">
         <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire now</a>
       </Band>
@@ -302,19 +329,21 @@ function Contact() {
 export default function App(): ReactNode {
   useFx();
   useFlair();
+  const [quiz, setQuiz] = useState<SubjectId | null>(null);
   return (
     <>
       <Header />
       <main>
-        {page === "home" && <Home />}
+        {page === "home" && <Home onQuiz={setQuiz} />}
         {page === "main" && <Batches />}
-        {page === "about" && <About />}
+        {page === "about" && <About onQuiz={setQuiz} />}
         {page === "gallery" && (<>
                     <PageHead title="Gallery" text="A look around." image="s6" />
-                    <Gallery names={["hero","band","s1","s2","s3","s4","s5","s6"]} />
+                    <Gallery names={["hero", "subject-physics", "s1", "s2", "subject-biology", "s3", "band", "subject-maths", "s4", "s5", "subject-chemistry", "s6", "subject-computer"]} />
         </>)}
         {page === "contact" && <Contact />}
       </main>
+      {quiz && <Quiz start={quiz} onClose={() => setQuiz(null)} />}
       <Footer />
     </>
   );
