@@ -9,6 +9,7 @@ import { Quiz } from "./PracticeTest";
 import { Week } from "./Week";
 import { SUBJECTS, type SubjectId } from "./quiz";
 import { href, page } from "./nav";
+import { PhoneMenu } from "./PhoneMenu";
 import { Marquee, Stats, useFlair } from "./flair";
 import { CoursePicker, STATS, WORDS } from "./extras";
 
@@ -34,11 +35,11 @@ function Header() {
               <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>
             ))}
           </nav>
-          <a className="btn btn-chalk" href={href("batches/#enquire")}>Enquire</a>
+          <div className="flex items-center gap-2 max-md:ml-auto">
+            <a className="btn btn-chalk max-[359px]:hidden" href={href("batches/#enquire")}>Enquire</a>
+            <PhoneMenu />
+          </div>
         </div>
-        <nav aria-label="Pages (phone)" className="wrap flex gap-5 overflow-x-auto pb-2 text-sm font-bold whitespace-nowrap md:hidden">
-          {NAV.map(([label, slug]) => <a key={label} href={href(slug)} aria-current={slug === current ? "page" : undefined} className="navlink">{label}</a>)}
-        </nav>
       </header>
     </>
   );

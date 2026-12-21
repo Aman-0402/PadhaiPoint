@@ -78,6 +78,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-21: Phone header. The row of page links that slid off the screen is gone. Below 768px one menu button opens a panel with every page, the opening hours, Call and WhatsApp (`src/PhoneMenu.tsx`, `src/menu.css`; page names, icons and hints are listed in `PhoneMenu.tsx`).
 - 2026-12-20: upgrade. 3D chalkboard hero with five subject models, practice tests that send the score on WhatsApp, week
   timetable, books-and-cap intro, course pictures rendered from the models, new contact cards. Cursor glow removed. Fixed
   missing spaces in animated headings and the invisible second marquee row. Checked: tests, type check, build, axe (0
