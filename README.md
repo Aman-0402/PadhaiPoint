@@ -11,7 +11,7 @@ A frontend-only sample website for coaching centres, shown to business owners in
 
 | Page | URL | What it holds |
 |---|---|---|
-| Home | `/` | 3D chalkboard with a model for each subject, courses, course picker, steps |
+| Home | `/` | 3D chalkboard with a model for each subject, facts, courses, study photos, course picker, steps |
 | Batches | `/batches/` | Main page: batches, admission enquiry and the week timetable |
 | About | `/about/` | Story, practice tests, questions |
 | Gallery | `/gallery/` | Photo grid |

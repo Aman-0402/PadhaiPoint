@@ -38,7 +38,7 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 
 ## What the site has
 
-- Intro: books stack, a graduation cap drops, an atom orbit circles them; once per session, `?intro` replays it, Skip button, none with reduced motion, chalk drawing on phones
+- Intro: books and a cap drawn in chalk on a board, chalk sums round the edges, then the name (pure SVG and CSS, instant, about 4.6 s); once per session, `?intro` replays it, Skip button, none with reduced motion
 - 3D chalkboard with a live model for maths, physics, chemistry, biology and computer (chips, arrows, drag, click, pause)
 - Five question practice test per subject with the reason for each answer; the score can be sent on WhatsApp (the lead)
 - Week at a glance: every batch by day, filtered by course
@@ -61,11 +61,12 @@ To add a page: copy a `<slug>/index.html`, set `data-page`, add it to `input` in
 | `src/Classroom.tsx`, `src/board3d.ts`, `src/models.ts` | The hero: chips and card, the 3D chalkboard scene, and one model per subject |
 | `src/quiz.ts`, `src/PracticeTest.tsx` | Subjects and sample questions; the practice test dialog |
 | `src/Week.tsx` | The week timetable |
-| `src/Loader.tsx`, `src/loader3d.ts` | The intro |
+| `src/Loader.tsx` | The opening (chalk drawing, no 3D) |
+| `src/real.tsx`, `src/real.css` | Facts strip and "Where the learning happens" photo bento on Home (public-domain stand-ins) |
 | `src/studio.ts`, `src/kit.ts`, `src/wants3d.ts` | Renderer, lights and shape helpers; who gets 3D (`wants3d.ts` must not import Three.js) |
 | `src/stills.ts` | Dev only: renders `public/photos/subject-*.webp` from the same models |
 | `src/index.css` | Theme colours, fonts, buttons |
-| `public/photos/` | hero, band, s1 to s6 (stock) and subject-* (rendered), all webp |
+| `public/photos/` | hero, band, s1 to s6 (public-domain stand-ins) and subject-* (rendered), all webp |
 | `PHOTOS.md` | Source and licence of every photo |
 | `vite.config.ts` | Base path `/PadhaiPoint/` and the Content Security Policy added at build |
 | `.github/workflows/pages.yml` | Test, type check, build and deploy on every push |
@@ -78,6 +79,7 @@ If a deploy fails with "Fetching artifact metadata failed", re-run it: `gh run r
 
 ## Progress
 
+- 2026-12-22: Upgrade. The 3D books-and-cap intro (`loader3d.ts`) is replaced by an instant chalk opening (books and cap drawn, five chalk sums, the name). New facts strip and "Where the learning happens" photo bento on Home (`real.tsx`). The six stand-in photos (computer labs, one close-up portrait) are now study photos (instruments tin, lab cupboard, library, school grounds, classroom, old reading room), credits in `PHOTOS.md`.
 - 2026-12-22: `recover.ts` (a build plugin) adds `recover.js` to every page: if a script or stylesheet of the site 404s after a deploy (old cached HTML), the page reloads once by itself instead of staying blank.
 - 2026-12-22: Retina and other high-density screens: the 3D canvases were drawn too big (zoomed and pushed to the bottom right, loading screen included). They now fit their boxes.
 - 2026-12-21: Phone header. The row of page links that slid off the screen is gone. Below 768px one menu button opens a panel with every page, the opening hours, Call and WhatsApp (`src/PhoneMenu.tsx`, `src/menu.css`; page names, icons and hints are listed in `PhoneMenu.tsx`).

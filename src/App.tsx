@@ -11,6 +11,7 @@ import { SUBJECTS, type SubjectId } from "./quiz";
 import { href, page } from "./nav";
 import { PhoneMenu } from "./PhoneMenu";
 import { Marquee, Stats, useFlair } from "./flair";
+import { Facts, Study } from "./real";
 import { CoursePicker, STATS, WORDS } from "./extras";
 
 // A picture for each course, rendered from the 3D subject models.
@@ -108,6 +109,8 @@ function Home({ onQuiz }: { onQuiz: (subject: SubjectId) => void }) {
         </div>
       </section>
 
+      <Facts />
+
       <div className="py-4"><PhotoStrip names={["s1", "s2", "s3", "s4", "s5", "s6"]} /></div>
 
       <section className="wrap py-14">
@@ -142,6 +145,8 @@ function Home({ onQuiz }: { onQuiz: (subject: SubjectId) => void }) {
           ))}
         </dl>
       </section>
+
+      <Study />
 
       <Stats items={STATS} />
       <CoursePicker />
