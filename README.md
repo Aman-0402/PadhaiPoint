@@ -4,6 +4,7 @@ A frontend-only sample website for coaching centres, shown to business owners in
 
 - **Live:** https://aman-0402.github.io/PadhaiPoint/
 - **Part of:** the freelance portfolio at https://aman-0402.github.io/freelancer/ (Work page)
+- **Want a site like this?** Pick the features and send them on WhatsApp: https://aman-0402.github.io/freelancer/work/padhaipoint/start/
 
 > This is a demo. Names, prices, phone numbers and reviews are made up.
 
